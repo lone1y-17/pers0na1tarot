@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>タロット個人鑑定</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500&family=Noto+Sans+JP:wght@300;400&display=swap');
+
+  :root {
+    --bg: #F7F5F2;
+    --surface: #FFFFFF;
+    --border: #E2DDD8;
+    --text: #2C2825;
+    --text-sub: #8A837C;
+    --accent: #7C6A5A;
+    --accent-light: #EDE8E3;
+    --gold: #B8965A;
+    --danger: #C0392B;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 20px 14px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+  header p {
+    font-size: 11px;
+    color: var(--text-sub);
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+  }
+
+  /* ── Steps nav ── */
+  .steps {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .steps::-webkit-scrollbar { display: none; }
+  .step-btn {
+    flex: 1;
+    min-width: 72px;
+    padding: 10px 4px;
+    border: none;
+    background: transparent;
+    font-size: 11px;
+    color: var(--text-sub);
+    cursor: pointer;
+    text-align: center;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-family: 'Noto Sans JP', sans-serif;
+    line-height: 1.4;
+  }
+  .step-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--gold);
+    font-weight: 400;
+  }
+  .step-num {
+    display: block;
+    font-size: 9px;
+    color: var(--gold);
+    margin-bottom: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Main content ── */
+  main { padding: 20px 16px 100px; max-width: 600px; margin: 0 auto; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── Card style ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 12px;
+    color: var(--text-sub);
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  /* ── Form elements ── */
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+  }
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  .field { margin-bottom: 16px; }
+
+  /* ── Spread selector ── */
+  .spread-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .spread-option {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg);
+  }
+  .spread-option.selected {
+    border-color: var(--gold);
+    background: var(--accent-light);
+  }
+  .spread-option .spread-name {
+    font-size: 14px;
+    font-weight: 400;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .spread-option .spread-desc {
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+
+  /* ── Theme selector ── */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .theme-btn {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 13px;
+    background: var(--bg);
+    transition: all 0.2s;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text);
+  }
+  .theme-btn.selected {
+    border-color: var(--gold);
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+
+  /* ── Card input ── */
+  .card-slot {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    background: var(--bg);
+  }
+  .card-slot-label {
+    font-size: 12px;
+    color: var(--gold);
+    margin-bottom: 10px;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-slot-label span {
+    background: var(--gold);
+    color: #fff;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .card-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .card-row input {
+    flex: 1;
+  }
+  .card-row select {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    background: #fff;
+    color: var(--text);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238A837C' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  .card-row select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .orient-toggle {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .orient-btn {
+    padding: 10px 12px;
+    border: none;
+    background: var(--bg);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text-sub);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .orient-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary:disabled {
+    background: var(--border);
+    color: var(--text-sub);
+    cursor: not-allowed;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: #fff;
+  }
+  .btn-sm {
+    padding: 10px 16px;
+    font-size: 13px;
+    border-radius: 8px;
+    width: auto;
+    display: inline-block;
+  }
+
+  /* ── Loading ── */
+  .loading {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .loading-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .loading-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse {
+    0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+  .loading p { color: var(--text-sub); font-size: 13px; }
+
+  /* ── Result ── */
+  .result-header {
+    padding: 20px 0 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .result-header h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .result-meta {
+    font-size: 12px;
+    color: var(--text-sub);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .result-meta span { display: flex; align-items: center; gap: 4px; }
+
+  .result-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px;
+    line-height: 2;
+    white-space: pre-wrap;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    background: var(--surface);
+    min-height: 200px;
+    width: 100%;
+    font-weight: 300;
+    resize: vertical;
+  }
+  .result-text:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .result-actions .btn {
+    flex: 1;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    text-align: center;
+    color: var(--gold);
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    margin: 20px 0;
+    opacity: 0.6;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── API key input ── */
+  .apikey-wrap {
+    position: relative;
+  }
+  .apikey-wrap input {
+    padding-right: 70px;
+  }
+  .toggle-eye {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-sub);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 4px;
+  }
+
+  /* ── Section title ── */
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-bottom: 20px;
+  }
+
+  /* ── Card summary (Step4) ── */
+  .summary-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .summary-card-tag {
+    background: var(--accent-light);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .summary-card-tag.reversed {
+    border-color: #c8b8a8;
+    color: var(--text-sub);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>タロット個人鑑定</h1>
+  <p>TAROT PERSONAL READING</p>
+</header>
+
+<nav class="steps">
+  <button class="step-btn active" onclick="goTo(0)">
+    <span class="step-num">01</span>依頼情報
+  </button>
+  <button class="step-btn" onclick="goTo(1)">
+    <span class="step-num">02</span>スプレッド
+  </button>
+  <button class="step-btn" onclick="goTo(2)">
+    <span class="step-num">03</span>カード入力
+  </button>
+  <button class="step-btn" onclick="goTo(3)">
+    <span class="step-num">04</span>鑑定実行
+  </button>
+  <button class="step-btn" onclick="goTo(4)">
+    <span class="step-num">05</span>鑑定文
+  </button>
+</nav>
+
+<main>
+
+  <!-- ── Step 1: 依頼情報 ── -->
+  <div class="section active" id="sec0">
+    <p class="section-title">依頼情報</p>
+    <p class="section-sub">相談者の情報とテーマを入力してください</p>
+
+    <div class="card">
+      <div class="field">
+        <label>お名前（ニックネームでも可）</label>
+        <input type="text" id="clientName" placeholder="例：さくら様">
+      </div>
+      <div class="field">
+        <label>テーマ</label>
+        <div class="theme-grid">
+          <button class="theme-btn selected" onclick="selectTheme(this, '恋愛')">💕 恋愛</button>
+          <button class="theme-btn" onclick="selectTheme(this, '仕事・転職')">💼 仕事・転職</button>
+          <button class="theme-btn" onclick="selectTheme(this, '人間関係')">🤝 人間関係</button>
+          <button class="theme-btn" onclick="selectTheme(this, '自己成長・人生全般')">🌿 自己成長・人生全般</button>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>相談内容・質問</label>
+        <textarea id="clientQuestion" placeholder="例：好きな人がいるのですが、このまま気持ちを伝えるべきか迷っています。"></textarea>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="goTo(1)">次へ　→</button>
+  </div>
+
+  <!-- ── Step 2: スプレッド選択 ── -->
+  <div class="section" id="sec1">
+    <p class="section-title">スプレッド</p>
+    <p class="section-sub">使用するスプレッドを選んでください</p>
+
+    <div class="spread-grid">
+      <div class="spread-option selected" onclick="selectSpread(this, 1, '1枚引き')">
+        <span class="spread-name">🃏 1枚引き</span>
+        <span class="spread-desc">シンプルな1枚</span>
+      </div>
+      <div class="spread-option" onclick="selectSpread(this, 3, '3枚引き')">
+        <span class="spread-name">🃏🃏🃏 3枚引き</span>
+        <span class="spread-desc">過去・現在・未来</span>
+      </div>
+      <div class="spread-option" onclick="selectSpread(this, 5, '5枚引き')">
+        <span class="spread-name">🃏×5 5枚引き</span>
+        <span class="spread-desc">状況を多角的に読む</span>
+      </div>
+      <div class="spread-option" onclick="selectSpread(this, 10, 'ケルト十字法')">
+        <span class="spread-name">✚ ケルト十字法</span>
+        <span class="spread-desc">全10枚の深い鑑定</span>
+      </div>
+    </div>
+
+    <div class="divider">⋱⋰⋱</div>
+
+    <button class="btn btn-primary" onclick="goTo(2)">次へ　→</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="goTo(0)">← 戻る</button>
+  </div>
+
+  <!-- ── Step 3: カード入力 ── -->
+  <div class="section" id="sec2">
+    <p class="section-title">カード入力</p>
+    <p class="section-sub">引いたカードを入力してください</p>
+    <div id="cardSlots"></div>
+    <button class="btn btn-primary" onclick="goTo(3)">確認へ　→</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="goTo(1)">← 戻る</button>
+  </div>
+
+  <!-- ── Step 4: 確認・プロンプト ── -->
+  <div class="section" id="sec3">
+    <p class="section-title">鑑定実行</p>
+    <p class="section-sub">プロンプトをコピーしてAIに読ませてください</p>
+
+    <div class="card" id="confirmSummary"></div>
+
+    <div class="card">
+      <div class="card-title">手順</div>
+      <ol style="font-size:13px;color:var(--text-sub);padding-left:20px;line-height:2">
+        <li>下のボタンでプロンプトをコピー</li>
+        <li>ChatGPTなどに貼り付けて鑑定文をもらう</li>
+        <li>もらった文章を次の画面に貼り付ける</li>
+      </ol>
+    </div>
+
+    <button class="btn btn-primary" onclick="copyPrompt()">📋 プロンプトをコピー</button>
+    <button class="btn btn-gold" style="margin-top:10px" onclick="goTo(4)">鑑定文を貼り付ける　→</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="goTo(2)">← 戻る</button>
+  </div>
+
+  <!-- ── Step 5: 鑑定文 ── -->
+  <div class="section" id="sec4">
+    <div class="result-header">
+      <h2 id="resultTitle">鑑定結果</h2>
+      <div class="result-meta" id="resultMeta"></div>
+    </div>
+
+    <textarea class="result-text" id="resultText" placeholder="AIからもらった鑑定文をここに貼り付けてください。そのまま編集もできます。"></textarea>
+
+    <div class="result-actions">
+      <button class="btn btn-outline" onclick="copyResult()">コピー</button>
+      <button class="btn btn-gold" onclick="exportPDF()">PDF出力</button>
+    </div>
+
+    <div class="divider" style="margin-top:24px">⋱⋰⋱</div>
+    <button class="btn btn-outline" onclick="resetAll()">新しい鑑定を始める</button>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ──
+const state = {
+  theme: '恋愛',
+  spreadCount: 1,
+  spreadName: '1枚引き',
+  cards: []
+};
+
+// ── 78枚カードリスト ──
+const tarotDeck = [
+  // 大アルカナ
+  '0 愚者', 'I 魔術師', 'II 女教皇', 'III 女帝', 'IV 皇帝',
+  'V 教皇', 'VI 恋人', 'VII 戦車', 'VIII 力', 'IX 隠者',
+  'X 運命の輪', 'XI 正義', 'XII 吊るされた男', 'XIII 死神', 'XIV 節制',
+  'XV 悪魔', 'XVI 塔', 'XVII 星', 'XVIII 月', 'XIX 太陽',
+  'XX 審判', 'XXI 世界',
+  // ワンド
+  'ワンドのA', 'ワンドの2', 'ワンドの3', 'ワンドの4', 'ワンドの5',
+  'ワンドの6', 'ワンドの7', 'ワンドの8', 'ワンドの9', 'ワンドの10',
+  'ワンドのペイジ', 'ワンドのナイト', 'ワンドのクイーン', 'ワンドのキング',
+  // カップ
+  'カップのA', 'カップの2', 'カップの3', 'カップの4', 'カップの5',
+  'カップの6', 'カップの7', 'カップの8', 'カップの9', 'カップの10',
+  'カップのペイジ', 'カップのナイト', 'カップのクイーン', 'カップのキング',
+  // ソード
+  'ソードのA', 'ソードの2', 'ソードの3', 'ソードの4', 'ソードの5',
+  'ソードの6', 'ソードの7', 'ソードの8', 'ソードの9', 'ソードの10',
+  'ソードのペイジ', 'ソードのナイト', 'ソードのクイーン', 'ソードのキング',
+  // ペンタクル
+  'ペンタクルのA', 'ペンタクルの2', 'ペンタクルの3', 'ペンタクルの4', 'ペンタクルの5',
+  'ペンタクルの6', 'ペンタクルの7', 'ペンタクルの8', 'ペンタクルの9', 'ペンタクルの10',
+  'ペンタクルのペイジ', 'ペンタクルのナイト', 'ペンタクルのクイーン', 'ペンタクルのキング'
+];
+
+// ── Spread positions ──
+const spreadPositions = {
+  1: ['現在の状況'],
+  3: ['過去', '現在', '未来'],
+  5: ['現状', '障害・課題', '隠れた影響', 'アドバイス', '結果・未来'],
+  10: [
+    '①現在の状況',
+    '②原因・妨害',
+    '③過去',
+    '④近未来',
+    '⑤顕在意識',
+    '⑥潜在意識',
+    '⑦本人の立場',
+    '⑧周辺環境',
+    '⑨願望',
+    '⑩結論'
+  ]
+};
+
+// ── ケルト十字 各ポジションの意味（プロンプト用）──
+const celticMeanings = {
+  '①現在の状況': '今どのような状況に置かれているか',
+  '②原因・妨害': '抱えている問題、その原因',
+  '③過去': '過去の状況。現在と対比して読む',
+  '④近未来': 'これから1〜3ヶ月後（長スパン時は半年）。このまま自然な流れに身を任せるとどうなるか',
+  '⑤顕在意識': '本人の自覚している考えや気持ち',
+  '⑥潜在意識': '心の奥底の考えや気持ち。本人も無自覚な場合がある',
+  '⑦本人の立場': '本人の状況・価値観・思い込み・態度。タロットによる客観的評価',
+  '⑧周辺環境': '動きやすい環境か、周りの評価や相手の気持ち、支援者の有無など第三者評価',
+  '⑨願望': '本人の期待や恐れ、解決の見込み。何に取り組めば良い方向に動くか',
+  '⑩結論': '最終的な可否・未来。タロットからの総合アドバイス'
+};
+
+// ── Navigation ──
+function goTo(idx) {
+  if (idx === 2) buildCardSlots();
+  if (idx === 3) buildConfirm();
+  if (idx === 4) setResultMeta();
+
+  document.querySelectorAll('.section').forEach((s, i) => {
+    s.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.step-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  window.scrollTo(0, 0);
+}
+
+// ── Theme ──
+function selectTheme(el, theme) {
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  state.theme = theme;
+}
+
+// ── Spread ──
+function selectSpread(el, count, name) {
+  document.querySelectorAll('.spread-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.spreadCount = count;
+  state.spreadName = name;
+}
+
+// ── Build card slots ──
+function buildCardSlots() {
+  const positions = spreadPositions[state.spreadCount];
+  const container = document.getElementById('cardSlots');
+
+  // preserve existing values
+  const existing = state.cards.map(c => ({ name: c.name, reversed: c.reversed }));
+
+  container.innerHTML = '';
+  state.cards = [];
+
+  positions.forEach((pos, i) => {
+    const prev = existing[i] || { name: '', reversed: false };
+    state.cards.push({ name: prev.name, reversed: prev.reversed });
+
+    const options = ['<option value="">カードを選択</option>']
+      .concat(tarotDeck.map(card =>
+        `<option value="${card}" ${prev.name === card ? 'selected' : ''}>${card}</option>`
+      )).join('');
+
+    const slot = document.createElement('div');
+    slot.className = 'card-slot';
+    slot.innerHTML = `
+      <div class="card-slot-label">
+        <span>${i + 1}</span>${pos}
+      </div>
+      <div class="card-row">
+        <select onchange="state.cards[${i}].name = this.value">${options}</select>
+        <div class="orient-toggle">
+          <button class="orient-btn ${!prev.reversed ? 'active' : ''}"
+            onclick="setOrient(${i}, false, this)">正</button>
+          <button class="orient-btn ${prev.reversed ? 'active' : ''}"
+            onclick="setOrient(${i}, true, this)">逆</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(slot);
+  });
+}
+
+function setOrient(idx, reversed, el) {
+  state.cards[idx].reversed = reversed;
+  const toggle = el.parentElement;
+  toggle.querySelectorAll('.orient-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── Confirm summary ──
+function buildConfirm() {
+  const name = document.getElementById('clientName').value || '（未入力）';
+  const q = document.getElementById('clientQuestion').value || '（未入力）';
+  const container = document.getElementById('confirmSummary');
+
+  const cardTags = state.cards.map((c, i) => {
+    const positions = spreadPositions[state.spreadCount];
+    const cardName = c.name || `カード${i+1}（未入力）`;
+    const label = `${positions[i]}：${cardName}${c.reversed ? '（逆）' : ''}`;
+    return `<span class="summary-card-tag ${c.reversed ? 'reversed' : ''}">${label}</span>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div style="margin-bottom:14px">
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px">相談者</div>
+      <div style="font-size:15px">${name}</div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px">テーマ</div>
+      <div style="font-size:15px">${state.theme}　／　${state.spreadName}</div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px">相談内容</div>
+      <div style="font-size:14px;color:var(--text)">${q}</div>
+    </div>
+    <div>
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px">カード</div>
+      <div class="summary-cards">${cardTags}</div>
+    </div>
+  `;
+}
+
+// ── Prompts per theme ──
+const themePrompts = {
+  '恋愛': `上記のカードをもとに、恋愛に関する個人鑑定文を書いてください。
+- 片思い・復縁・パートナーとの関係性・出会いなど、どんな恋愛の状況にも対応できる読み方をする
+- 相手との関係や感情の流れを丁寧に読む
+- 「今の状態」「これから動くもの」「意識してほしいこと」の流れを自然に盛り込む
+- 恋愛における不安や迷いに寄り添いながら、希望を見せる`,
+
+  '仕事・転職': `上記のカードをもとに、仕事・転職に関する個人鑑定文を書いてください。
+- 現職での悩み・転職の迷い・新しい挑戦など、どんな仕事の状況にも対応できる読み方をする
+- 「今の状態」「動くべきタイミング」「大切にすべきもの」の流れを自然に盛り込む
+- 不安や焦りに寄り添いながら、その人が持つ力や可能性に光を当てる
+- 具体的な行動ヒントをやんわりと示す`,
+
+  '人間関係': `上記のカードをもとに、人間関係に関する個人鑑定文を書いてください。
+- 家族・友人・職場・特定の人物など、どんな人間関係の状況にも対応できる読み方をする
+- 相手との関係性の流れや、相談者自身の内面（疲れ・距離感・本音）も丁寧に読む
+- 「今の関係性」「変化の兆し」「自分が手放せるもの・大切にすべきもの」を自然に盛り込む
+- 傷ついている場合は特に寄り添いを大切にする`,
+
+  '自己成長・人生全般': `上記のカードをもとに、自己成長・人生全般に関する個人鑑定文を書いてください。
+- 人生の岐路・自分探し・なんとなくの停滞感など、広いテーマに対応できる読み方をする
+- 「今のあなたの状態」「手放すべきもの・受け取るもの」「これから向かう流れ」を自然に盛り込む
+- その人の本質や内なる声に光を当てる
+- 答えは外ではなくその人の中にある、というトーンで締める`
+};
+
+// ── プロンプト生成＆コピー ──
+function buildPrompt() {
+  const name = document.getElementById('clientName').value || '相談者';
+  const question = document.getElementById('clientQuestion').value || '（質問なし）';
+  const positions = spreadPositions[state.spreadCount];
+
+  const cardLines = state.cards.map((c, i) => {
+    const cardName = c.name || `（未入力）`;
+    const pos = positions[i];
+    const orient = c.reversed ? '逆位置' : '正位置';
+    if (state.spreadCount === 10 && celticMeanings[pos]) {
+      return `${pos}（${celticMeanings[pos]}）：${cardName}（${orient}）`;
+    }
+    return `${pos}：${cardName}（${orient}）`;
+  }).join('\n');
+
+  return `あなたはプロのタロット占い師です。以下の情報をもとに、個人鑑定の文章を書いてください。
+
+【文体のルール】
+- 短い行で余白を多く取る
+- 断言せず「〜かもしれません」「〜ありそうです」「〜ではないでしょうか」で寄り添う
+- カードの意味をそのまま説明するのではなく「あなたへのメッセージ」として語りかける
+- 具体的な日常シーン（ふと思い出す、急に気になる、など）を織り交ぜる
+- 相談内容に出てくる固有名詞やエピソードを文章に織り込み、その人専用の鑑定にする
+- 全体的に「静かで温かい」トーン
+- 相談者を名前で呼ぶ
+
+【構成のルール】
+1. 冒頭で、カード全体から最初に感じた印象を総括として書く（第一印象・全体のメッセージ）
+2. そのあと、引いたカードを1枚ずつ順番に読み解く。各カードでは「まず現在の状況には、◯◯が出ています」のように、ポジションとカード名に触れてから、そのカードの意味 → 相談内容に即した具体的な読み、の流れで書く
+3. カードとカードの間は機械的に①②③と並べず、「ですが」「そして」「そのうえで」などで自然につなぐ
+4. 各カードの読み解きの区切りには、必ず次の記号の行を入れる：
+⋱⋰ ⋱⋰ ⋱⋰ ⋱⋰ ⋱⋰ ⋱⋰ ⋱⋰ ⋱⋰ ⋱⋰ ⋱⋰ ⋱⋰ ⋱⋰
+5. 最後は結論のカードを軸に、正直さを保ちながら希望を残して締める。「絶対に〜できます」と断定しすぎず、可能性として示す
+6. 全体で1500〜2500字程度
+
+【相談者情報】
+名前：${name}
+質問・状況：${question}
+
+【スプレッド】${state.spreadName}
+
+【カード】
+${cardLines}
+
+【テーマ別指示】
+${themePrompts[state.theme]}`;
+}
+
+function copyPrompt() {
+  const prompt = buildPrompt();
+  navigator.clipboard.writeText(prompt).then(() => {
+    showToast('プロンプトをコピーしました');
+  }).catch(() => {
+    showToast('コピーに失敗しました');
+  });
+}
+
+// ── 鑑定文画面のメタ情報をセット ──
+function setResultMeta() {
+  const name = document.getElementById('clientName').value || '相談者';
+  document.getElementById('resultTitle').textContent = `${name} 様 ・ ${state.theme}`;
+  document.getElementById('resultMeta').innerHTML = `
+    <span>🃏 ${state.spreadName}</span>
+    <span>📅 ${new Date().toLocaleDateString('ja-JP')}</span>
+  `;
+}
+
+// ── Copy ──
+function copyResult() {
+  const text = document.getElementById('resultText').value;
+  navigator.clipboard.writeText(text).then(() => showToast('コピーしました'));
+}
+
+// ── PDF export ──
+function exportPDF() {
+  const name = document.getElementById('clientName').value || '相談者';
+  const text = document.getElementById('resultText').value;
+  const date = new Date().toLocaleDateString('ja-JP');
+  const theme = state.theme;
+  const spread = state.spreadName;
+  const positions = spreadPositions[state.spreadCount];
+
+  const cardRows = state.cards.map((c, i) => {
+    return `<tr>
+      <td style="padding:6px 12px;color:#8A837C;font-size:13px;white-space:nowrap">${positions[i]}</td>
+      <td style="padding:6px 12px;font-size:13px">${c.name || ''}${c.reversed ? '　<span style="color:#c8b8a8">（逆位置）</span>' : ''}</td>
+    </tr>`;
+  }).join('');
+
+  const formattedText = text.replace(/\n/g, '<br>');
+
+  const html = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400&family=Noto+Sans+JP:wght@300;400&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Serif JP', serif;
+    background: #F7F5F2;
+    color: #2C2825;
+    padding: 48px 40px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .header {
+    border-bottom: 1px solid #B8965A;
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+  .label { font-family: 'Noto Sans JP', sans-serif; font-size: 11px; color: #8A837C; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .title { font-size: 22px; font-weight: 400; color: #7C6A5A; margin-bottom: 8px; }
+  .meta { font-family: 'Noto Sans JP', sans-serif; font-size: 12px; color: #8A837C; display: flex; gap: 20px; }
+  .card-section { margin-bottom: 28px; }
+  .card-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #E2DDD8; border-radius: 8px; overflow: hidden; }
+  .body-text {
+    font-size: 15px;
+    line-height: 2.2;
+    color: #2C2825;
+    font-weight: 300;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #E2DDD8;
+    border-radius: 8px;
+  }
+  .footer {
+    margin-top: 32px;
+    text-align: center;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 11px;
+    color: #B8965A;
+    letter-spacing: 0.15em;
+  }
+  @media print {
+    body { background: #fff; padding: 32px; }
+    @page { margin: 20mm; }
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="label">TAROT PERSONAL READING</div>
+  <div class="title">${name} 様　個人鑑定</div>
+  <div class="meta">
+    <span>${theme}</span>
+    <span>${spread}</span>
+    <span>${date}</span>
+  </div>
+</div>
+
+<div class="card-section">
+  <div class="label" style="margin-bottom:10px">カード配置</div>
+  <table class="card-table">${cardRows}</table>
+</div>
+
+<div class="label" style="margin-bottom:10px">鑑定文</div>
+<div class="body-text">${formattedText}</div>
+
+<div class="footer">⋱⋰ タロット個人鑑定 ⋰⋱</div>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => win.print(), 600);
+}
+
+// ── Reset ──
+function resetAll() {
+  document.getElementById('clientName').value = '';
+  document.getElementById('clientQuestion').value = '';
+  state.theme = '恋愛';
+  state.spreadCount = 1;
+  state.spreadName = '1枚引き';
+  state.cards = [];
+  document.querySelectorAll('.theme-btn').forEach((b, i) => b.classList.toggle('selected', i === 0));
+  document.querySelectorAll('.spread-option').forEach((b, i) => b.classList.toggle('selected', i === 0));
+  goTo(0);
+}
+
+// ── Toggle API key visibility ──
+function toggleEye() {
+  const input = document.getElementById('apiKey');
+  const btn = document.querySelector('.toggle-eye');
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.textContent = '隠す';
+  } else {
+    input.type = 'password';
+    btn.textContent = '表示';
+  }
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
